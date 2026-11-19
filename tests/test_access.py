@@ -101,7 +101,7 @@ class AccessTests(TestCase):
         from apps.ingestion.models import DataSource, Snapshot
 
         source = DataSource.objects.get(code='nyc-crashes')
-        for year, state in ((2018, 'validated'), (2028, 'published'), (2031, 'published')):
+        for year, state in ((2018, 'validated'), (2027, 'published'), (2028, 'published'), (2031, 'published')):
             Snapshot.objects.create(
                 source=source, version=str(year), captured_at=timezone.now(),
                 period_start=date(year, 1, 1), period_end=date(year, 12, 31),
@@ -109,8 +109,12 @@ class AccessTests(TestCase):
             )
         self.client.force_login(self.users['分析用户'])
         response = self.client.get('/')
-        self.assertEqual((response.context['first_year'], response.context['last_year']), (2028, 2031))
-        self.assertContains(response, '2028–2031 年')
+        self.assertEqual(response.context['year_ranges'], [(2027, 2028), (2031, 2031)])
+        self.assertEqual(response.context['coverage'][0]['periods'], [
+            (date(2027, 1, 1), date(2028, 12, 31)),
+            (date(2031, 1, 1), date(2031, 12, 31)),
+        ])
+        self.assertContains(response, '2027–2028、2031 年')
         self.assertContains(response, '<details class="home-coverage">')
         self.assertContains(response, '尚无已发布数据', count=3)
 

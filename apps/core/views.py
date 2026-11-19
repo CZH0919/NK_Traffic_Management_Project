@@ -1,3 +1,4 @@
+from datetime import timedelta
 from django.shortcuts import render, get_object_or_404
 from django.core.cache import cache
 from django.db.models import Max
@@ -36,6 +37,17 @@ def label_events(events):
             event.object_label = f'{kind} {reference[:8] + chr(8230) if len(reference) > 16 else reference}'.strip()
     return events
 
+def merged_periods(periods, step):
+    merged = []
+    for start, end in sorted(periods):
+        if merged and start - merged[-1][1] <= step:
+            previous_start, previous_end = merged[-1]
+            merged[-1] = (previous_start, max(previous_end, end))
+        else:
+            merged.append((start, end))
+    return merged
+
+
 @require_capability('view_workspace')
 def dashboard(request):
     published = Snapshot.objects.filter(status='published')
@@ -63,20 +75,25 @@ def dashboard(request):
             metrics.append({'label': label, 'unit': unit, 'value': count})
         cache.set(key,metrics,60)
     recent = AuditEvent.objects.all() if request.user.has_perm('core.view_audit') else AuditEvent.objects.filter(actor=request.user)
-    coverage={}
-    for snapshot in published.select_related('source').order_by('source_id','period_start'):
-        item=coverage.setdefault(snapshot.source_id,{'name':snapshot.source.name,'kind':snapshot.source.kind,'start':None,'end':None,'versions':set(),'count':0})
-        item['count']+=1
-        if snapshot.period_start: item['start']=min(item['start'],snapshot.period_start) if item['start'] else snapshot.period_start
-        if snapshot.period_end: item['end']=max(item['end'],snapshot.period_end) if item['end'] else snapshot.period_end
-        if snapshot.manifest.get('version'): item['versions'].add(snapshot.manifest['version'])
-    for item in coverage.values(): item['versions']='、'.join(sorted(item['versions']))
-    periods = [item for item in coverage.values()
-               if item['kind'] in ('crashes', 'vehicles', 'persons', 'traffic') and item['start'] and item['end']]
+    coverage = {}
+    business_years = []
+    for snapshot in published.select_related('source').order_by('source_id', 'period_start'):
+        item = coverage.setdefault(snapshot.source_id, {
+            'name': snapshot.source.name, 'periods': [], 'versions': set(),
+        })
+        if snapshot.period_start and snapshot.period_end:
+            item['periods'].append((snapshot.period_start, snapshot.period_end))
+            if snapshot.source.kind in ('crashes', 'vehicles', 'persons', 'traffic'):
+                business_years.append((snapshot.period_start.year, snapshot.period_end.year))
+        version = snapshot.manifest.get('version')
+        if version:
+            item['versions'].add(version)
+    for item in coverage.values():
+        item['periods'] = merged_periods(item['periods'], timedelta(days=1))
+        item['versions'] = '、'.join(sorted(item['versions']))
     return render(request, 'core/dashboard.html', {
         'metrics': metrics, 'coverage': list(coverage.values()), 'has_data': has_data,
-        'first_year': min((item['start'].year for item in periods), default=None),
-        'last_year': max((item['end'].year for item in periods), default=None),
+        'year_ranges': merged_periods(business_years, 1),
         'events': label_events(list(recent[:3])),
     })
 

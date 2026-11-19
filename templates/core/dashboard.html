@@ -4,7 +4,7 @@
 <div class="home-index">
   <section class="home-intro" aria-labelledby="home-title">
     <div class="home-title"><h1 id="home-title">纽约市道路交通研究</h1>
-      <p class="home-period">纽约市五区{% if first_year %}<span> · </span>{{ first_year }}{% if last_year != first_year %}–{{ last_year }}{% endif %} 年{% endif %}</p>
+      <p class="home-period">纽约市五区{% if year_ranges %}<span> · </span>{% for start,end in year_ranges %}{{ start }}{% if end != start %}–{{ end }}{% endif %}{% if not forloop.last %}、{% endif %}{% endfor %} 年{% endif %}</p>
     </div>
     <p class="home-lead">查询事故、车辆和人员档案，<br>沿道路查看事故分布与采样流量。</p>
     <div class="home-actions">
@@ -30,7 +30,7 @@
           <small>{% if metric.value is None %}尚无已发布数据{% else %}已发布官方记录{% endif %}</small></div>{% endfor %}
         </dl>
         {% if has_data %}<div class="table-responsive"><table class="table"><caption class="visually-hidden">各来源的发布范围与网络版本</caption><thead><tr><th>来源</th><th>数据范围 / 网络版本</th></tr></thead><tbody>
-        {% for item in coverage %}<tr><td>{{ item.name }}</td><td>{% if item.start and item.end %}{{ item.start|date:'Y-m-d' }} — {{ item.end|date:'Y-m-d' }}{% elif item.start %}自 {{ item.start|date:'Y-m-d' }}{% elif item.end %}截至 {{ item.end|date:'Y-m-d' }}{% else %}{{ item.versions|default:'按来源版本登记' }}{% endif %}</td></tr>{% endfor %}
+        {% for item in coverage %}<tr><td>{{ item.name }}</td><td>{% for start,end in item.periods %}{{ start|date:'Y-m-d' }} — {{ end|date:'Y-m-d' }}{% if not forloop.last %}<br>{% endif %}{% empty %}{{ item.versions|default:'按来源版本登记' }}{% endfor %}</td></tr>{% endfor %}
         </tbody></table></div><p class="section-note">记录规模包含保留的质量受限记录。冲突及排除观测不计入可靠流量统计。采样流量只覆盖实际观测地点和时段。</p>{% endif %}
       </details>
       <a class="index-link source-index" href="{% url 'sources' %}">来源目录 <span aria-hidden="true">→</span></a>
