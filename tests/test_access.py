@@ -95,6 +95,25 @@ class AccessTests(TestCase):
         self.assertContains(response,'尚无已发布数据',count=3)
         self.assertEqual(response.context['metrics'][0]['value'],0)
 
+    def test_dashboard_years_follow_published_business_snapshots(self):
+        from datetime import date
+        from django.utils import timezone
+        from apps.ingestion.models import DataSource, Snapshot
+
+        source = DataSource.objects.get(code='nyc-crashes')
+        for year, state in ((2018, 'validated'), (2028, 'published'), (2031, 'published')):
+            Snapshot.objects.create(
+                source=source, version=str(year), captured_at=timezone.now(),
+                period_start=date(year, 1, 1), period_end=date(year, 12, 31),
+                relative_path=f'data/raw/{year}.csv', status=state,
+            )
+        self.client.force_login(self.users['分析用户'])
+        response = self.client.get('/')
+        self.assertEqual((response.context['first_year'], response.context['last_year']), (2028, 2031))
+        self.assertContains(response, '2028–2031 年')
+        self.assertContains(response, '<details class="home-coverage">')
+        self.assertContains(response, '尚无已发布数据', count=3)
+
     def test_analyst_does_not_see_other_account_names(self):
         self.client.force_login(self.users['分析用户'])
         response=self.client.get('/accounts/access/')

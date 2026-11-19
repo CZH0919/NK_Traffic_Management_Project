@@ -1,0 +1,1 @@
+{% load ux_values %}{% for label,value in attributes %}<div class="detail-item"><dt>{{ label }}</dt><dd {% if value is None or value == '' %}class="missing"{% endif %}>{% if value is None %}未知{% elif value == '' %}未提供{% else %}{{ value|source_label }}{% endif %}</dd></div>{% endfor %}

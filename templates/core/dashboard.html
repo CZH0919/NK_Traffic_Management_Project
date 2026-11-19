@@ -1,10 +1,42 @@
-{% extends 'base.html' %}{% load ux_values %}{% block title %}数据工作台{% endblock %}
+{% extends 'base.html' %}{% load static ux_values %}{% block title %}数据工作台{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v={{ ui_asset_version }}">{% endblock %}
 {% block content %}
-<div class="page-heading"><div><h1>数据工作台</h1><p>查询历史记录、理解分析结果，并留存可追溯的报告。</p></div><a class="btn btn-primary" href="{% url 'help' %}#start">第一次使用</a></div>
-<section class="quick-tasks" aria-label="常用任务"><a class="quick-task" href="{% url 'entity_list' 'crashes' %}"><span class="entry-icon" aria-hidden="true">{% include 'components/icon.html' with name='search' %}</span><span class="entry-copy"><strong>查找事故</strong><span>定位事故、车辆与人员</span></span></a><a class="quick-task" href="{% url 'map' %}"><span class="entry-icon" aria-hidden="true">{% include 'components/icon.html' with name='map' %}</span><span class="entry-copy"><strong>探索地图</strong><span>查看道路与采样位置</span></span></a><a class="quick-task" href="{% url 'statistics' %}"><span class="entry-icon" aria-hidden="true">{% include 'components/icon.html' with name='trend' %}</span><span class="entry-copy"><strong>开始分析</strong><span>统计分布与区域差异</span></span></a>{% if perms.core.generate_reports %}<a class="quick-task" href="{% url 'reports' %}"><span class="entry-icon" aria-hidden="true">{% include 'components/icon.html' with name='document' %}</span><span class="entry-copy"><strong>查看报告</strong><span>保存结果、导出与简报</span></span></a>{% else %}<a class="quick-task" href="{% url 'help' %}"><span class="entry-icon" aria-hidden="true">{% include 'components/icon.html' with name='guide' %}</span><span class="entry-copy"><strong>使用指南</strong><span>按任务查阅操作步骤</span></span></a>{% endif %}</section>
-<section class="metric-strip" aria-label="数据规模">
-{% for metric in metrics %}<div class="metric"><span class="metric-icon">{% include 'components/icon.html' with name=metric.icon %}</span><h2>{{ metric.label }}</h2><strong class="metric-value">{% if metric.value is None %}—{% else %}{{ metric.value|group_number }}{% endif %}</strong><span class="metric-note">{% if metric.value is None %}尚无已发布数据{% else %}已发布官方记录{% endif %}</span></div>{% endfor %}
-</section>
-<section class="surface coverage"><h2>数据覆盖</h2>{% if has_data %}<div class="table-responsive"><table class="table"><thead><tr><th>来源</th><th>数据范围 / 网络版本</th><th>来源信息</th></tr></thead><tbody>{% for item in coverage %}<tr><td>{{ item.name }}</td><td>{% if item.start %}{{ item.start|date:'Y-m-d' }} — {{ item.end|date:'Y-m-d' }}{% else %}{{ item.versions|default:'按来源版本登记' }}{% endif %}</td><td><a href="{% url 'sources' %}">查看来源文件</a></td></tr>{% endfor %}</tbody></table></div><p class="section-note">记录规模包含保留的质量受限记录；冲突及排除观测不计入可靠流量统计。采样流量只覆盖实际观测地点和时段。</p>{% else %}<div class="empty-state">{% include 'components/icon.html' with name='map' size='large' %}<h3>尚无已发布的数据快照</h3><p>数据完成导入与核验后，此处显示覆盖范围和来源信息。</p><a class="btn btn-outline-primary" href="{% url 'sources' %}">查看来源登记</a></div>{% endif %}</section>
-<div class="dashboard-bottom"><section class="surface"><h2>最近操作</h2>{% include 'components/event_table.html' %}</section><section class="surface account-summary"><h2>当前账户</h2><dl><div><dt>用户名</dt><dd>{{ user.username }}</dd></div><div><dt>角色</dt><dd>{% for group in user.groups.all %}{{ group.name }}{% empty %}未分配角色{% endfor %}</dd></div></dl><a class="text-link" href="{% url 'access' %}">查看访问权限 {% include 'components/icon.html' with name='chevron' %}</a></section></div>
+<div class="home-index">
+  <section class="home-intro" aria-labelledby="home-title">
+    <div class="home-title"><h1 id="home-title">纽约市道路交通研究</h1>
+      <p class="home-period">纽约市五区{% if first_year %}<span> · </span>{{ first_year }}{% if last_year != first_year %}–{{ last_year }}{% endif %} 年{% endif %}</p>
+    </div>
+    <p class="home-lead">查询事故、车辆和人员档案，<br>沿道路查看事故分布与采样流量。</p>
+    <div class="home-actions">
+      <a class="btn btn-primary" href="{% url 'entity_list' 'crashes' %}">查找事故</a>
+      <a class="index-link" href="{% url 'map' %}">探索道路地图 <span aria-hidden="true">→</span></a>
+    </div>
+    <figure class="home-atlas">
+      <picture><source media="(max-width: 650px)" srcset="{% static 'img/nyc-transport.svg' %}#small"><img src="{% static 'img/nyc-transport.svg' %}" width="520" height="286" alt="纽约市五区及主要道路示意"></picture>
+      <figcaption>据 NYC DCP 26b 绘制</figcaption>
+    </figure>
+  </section>
+  <div class="home-sections">
+    <section><h2>分析与报告</h2>
+      <a class="home-route" href="{% url 'statistics' %}"><strong>统计与对比</strong><span>按时间、地区查看事故分布</span><b aria-hidden="true">→</b></a>
+      {% if perms.core.generate_reports %}<a class="home-route" href="{% url 'reports' %}"><strong>报告与简报</strong><span>回看结果与导出文件</span><b aria-hidden="true">→</b></a>
+      {% else %}<a class="home-route" href="{% url 'help' %}"><strong>使用指南</strong><span>按任务查阅操作步骤</span><b aria-hidden="true">→</b></a>{% endif %}
+    </section>
+    <section class="home-data"><h2>数据范围</h2><p>事故档案、采样流量与道路网络</p>
+      <details class="home-coverage">
+        <summary>查看数据规模与覆盖</summary>
+        <dl class="scope-counts">
+        {% for metric in metrics %}<div><dt>{{ metric.label }}</dt><dd>{% if metric.value is None %}—{% else %}{{ metric.value|group_number }} <small>{{ metric.unit }}</small>{% endif %}</dd>
+          <small>{% if metric.value is None %}尚无已发布数据{% else %}已发布官方记录{% endif %}</small></div>{% endfor %}
+        </dl>
+        {% if has_data %}<div class="table-responsive"><table class="table"><caption class="visually-hidden">各来源的发布范围与网络版本</caption><thead><tr><th>来源</th><th>数据范围 / 网络版本</th></tr></thead><tbody>
+        {% for item in coverage %}<tr><td>{{ item.name }}</td><td>{% if item.start and item.end %}{{ item.start|date:'Y-m-d' }} — {{ item.end|date:'Y-m-d' }}{% elif item.start %}自 {{ item.start|date:'Y-m-d' }}{% elif item.end %}截至 {{ item.end|date:'Y-m-d' }}{% else %}{{ item.versions|default:'按来源版本登记' }}{% endif %}</td></tr>{% endfor %}
+        </tbody></table></div><p class="section-note">记录规模包含保留的质量受限记录。冲突及排除观测不计入可靠流量统计。采样流量只覆盖实际观测地点和时段。</p>{% endif %}
+      </details>
+      <a class="index-link source-index" href="{% url 'sources' %}">来源目录 <span aria-hidden="true">→</span></a>
+      {% if not has_data %}<p class="section-note">尚无已发布的数据快照。数据完成导入与核验后，此处显示覆盖范围和来源信息。</p>{% endif %}
+    </section>
+  </div>
+  <section class="home-activity"><div class="section-heading"><h2>最近操作</h2><a class="index-link" href="{% url 'access' %}">账户与权限 <span aria-hidden="true">→</span></a></div>{% include 'components/event_table.html' %}</section>
+</div>
 {% endblock %}

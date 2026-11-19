@@ -42,11 +42,16 @@ def dashboard(request):
     has_data = published.exists()
     catalog=list(Snapshot.objects.order_by('pk').values_list('pk','status','source__kind'))
     revision=DataRevision.objects.aggregate(value=Max('id'))['value'] or 0
-    key='workspace-counts:'+hashlib.sha256(repr((catalog,revision)).encode()).hexdigest()
+    key='workspace-counts:v2:'+hashlib.sha256(repr((catalog,revision)).encode()).hexdigest()
     metrics=cache.get(key)
     if metrics is None:
         metrics=[]
-        for label,icon,kind,model in [('事故记录','document','crashes',Collision),('涉事车辆','car','vehicles',Vehicle),('涉事人员','person','persons',Person),('流量观测','chart','traffic',TrafficObservation)]:
+        for label, unit, kind, model in (
+            ('事故记录', '起', 'crashes', Collision),
+            ('涉事车辆', '条', 'vehicles', Vehicle),
+            ('涉事人员', '条', 'persons', Person),
+            ('流量观测', '条', 'traffic', TrafficObservation),
+        ):
             source_states=[state for _,state,source_kind in catalog if source_kind==kind]
             count=None
             if 'published' in source_states:
@@ -55,18 +60,25 @@ def dashboard(request):
                 # If every snapshot in this domain is published, avoid a multi-million-row join.
                 if any(state!='published' for state in source_states): qs=qs.filter(raw_record__snapshot__status='published')
                 count=qs.count()
-            metrics.append({'label':label,'icon':icon,'value':count})
+            metrics.append({'label': label, 'unit': unit, 'value': count})
         cache.set(key,metrics,60)
     recent = AuditEvent.objects.all() if request.user.has_perm('core.view_audit') else AuditEvent.objects.filter(actor=request.user)
     coverage={}
     for snapshot in published.select_related('source').order_by('source_id','period_start'):
-        item=coverage.setdefault(snapshot.source_id,{'name':snapshot.source.name,'start':None,'end':None,'versions':set(),'count':0})
+        item=coverage.setdefault(snapshot.source_id,{'name':snapshot.source.name,'kind':snapshot.source.kind,'start':None,'end':None,'versions':set(),'count':0})
         item['count']+=1
         if snapshot.period_start: item['start']=min(item['start'],snapshot.period_start) if item['start'] else snapshot.period_start
         if snapshot.period_end: item['end']=max(item['end'],snapshot.period_end) if item['end'] else snapshot.period_end
         if snapshot.manifest.get('version'): item['versions'].add(snapshot.manifest['version'])
     for item in coverage.values(): item['versions']='、'.join(sorted(item['versions']))
-    return render(request, 'core/dashboard.html', {'metrics':metrics, 'coverage':list(coverage.values()), 'has_data': has_data, 'events':label_events(list(recent[:3]))})
+    periods = [item for item in coverage.values()
+               if item['kind'] in ('crashes', 'vehicles', 'persons', 'traffic') and item['start'] and item['end']]
+    return render(request, 'core/dashboard.html', {
+        'metrics': metrics, 'coverage': list(coverage.values()), 'has_data': has_data,
+        'first_year': min((item['start'].year for item in periods), default=None),
+        'last_year': max((item['end'].year for item in periods), default=None),
+        'events': label_events(list(recent[:3])),
+    })
 
 @require_capability('view_audit')
 def audit_log(request):

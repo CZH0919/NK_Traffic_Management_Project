@@ -14,11 +14,4 @@
     if (target) target.querySelectorAll('details').forEach(node => { node.open = true; });
   }
   reveal(); addEventListener('hashchange', reveal);
-  let printState;
-  addEventListener('beforeprint', () => {
-    printState = [...document.querySelectorAll('.guide-body details')].map(node => [node, node.open]);
-    printState.forEach(([node]) => { node.open = true; });
-  });
-  addEventListener('afterprint', () => printState?.forEach(([node, open]) => { node.open = open; }));
-  document.querySelector('[data-help-print]')?.addEventListener('click', () => print());
 })();

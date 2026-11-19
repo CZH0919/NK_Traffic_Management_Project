@@ -65,3 +65,27 @@
   [data-theme=dark] :focus-visible{outline-color:#83ded4}
 }
 @media print{html[data-theme]{color-scheme:light;--bs-body-color:#183448;--bs-body-bg:#fff;--bs-emphasis-color:#183448;--bs-border-color:#dbe6eb}.theme-toggle{display:none!important}}
+
+@media screen {
+  :root {
+    --action-fill: #066d70;
+    --action-ink: #fff;
+    --action-hover: #075b60;
+    --action-border: #738780;
+  }
+  :root[data-theme=dark] {
+    --action-fill: #89d9cc;
+    --action-ink: #102d32;
+    --action-hover: #a4e6da;
+    --action-border: #78939a;
+  }
+  [data-theme] .btn-primary {
+    color: var(--action-ink); background: var(--action-fill);
+    border-color: var(--action-fill); box-shadow: none;
+  }
+  [data-theme] .btn-primary:is(:hover,:focus-visible,:active) {
+    color: var(--action-ink); background: var(--action-hover); border-color: var(--action-hover);
+  }
+  [data-theme] .btn-outline-primary { border-color: var(--action-border); }
+  [data-theme] .login-form-area .form-control { border-color: var(--action-border); }
+}

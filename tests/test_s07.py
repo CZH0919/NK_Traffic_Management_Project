@@ -189,6 +189,21 @@ class ReportDatabaseTests(TestCase):
         brief.refresh_from_db();self.assertEqual(brief.status,'succeeded')
         return brief
 
+    def test_reading_pages_offer_file_downloads_without_print_actions(self):
+        report = self.report()
+        brief = self.brief(report)
+        self.client.force_login(self.analyst)
+        reader = self.client.get(f'/reports/{report.pk}/')
+        self.assertContains(reader, report.title)
+        self.assertContains(reader, '导出完整 CSV 数据包')
+        self.assertContains(reader, '导出完整 Excel')
+        self.assertContains(reader, '查看已有简报')
+        brief_reader = self.client.get(f'/briefs/{brief.pk}/')
+        self.assertContains(brief_reader, '下载简报文本')
+        for response in (reader, brief_reader, self.client.get('/help/reports/')):
+            self.assertNotContains(response, '打印')
+            self.assertNotContains(response, '另存 PDF')
+
     def test_stat_report_freezes_actual_counts_and_does_not_change_after_fact_edit(self):
         report=self.report()
         n=next(m['value'] for m in report.payload['metrics'] if m['key']=='n')

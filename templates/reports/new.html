@@ -1,6 +1,6 @@
 {% extends 'reports/layout.html' %}{% block title %}新建分析报告{% endblock %}
 {% block content %}
-<div class="page-heading"><div><p class="eyebrow">DEFINE THE ANALYSIS</p><h1>新建分析报告</h1><p>从当前统计范围或已完成的分析结果保存一份可追溯报告。</p></div><a class="btn btn-outline-primary" href="{% url 'reports' %}">报告列表</a></div>
+<div class="page-heading"><div><h1>新建分析报告</h1><p>从当前统计范围或已完成的分析结果保存一份可追溯报告。</p></div><a class="btn btn-outline-primary" href="{% url 'reports' %}">报告列表</a></div>
 <form method="post" class="surface" id="report-form">{% csrf_token %}
 {% if error %}<p class="notice notice-warning">{{ error }}</p>{% endif %}{% include 'components/form_errors.html' %}
 {% if selected_source %}<section class="source-summary"><h2>已选分析结果</h2><p><strong>{{ selected_source.label }}</strong> · {{ selected_source.start|date:'Y-m-d' }} 至 {{ selected_source.end|date:'Y-m-d' }}</p><p>{{ selected_source.rule }} · 计算时间 {{ selected_source.created|date:'Y-m-d H:i' }}（纽约） · 记录 {{ selected_source.id }}</p></section>{% endif %}<details class="advanced-filters" data-server-disclosure {% if not selected_source or error or form.errors %}open{% endif %}><summary>更换类型／来源</summary><div class="filter-grid">{% include 'components/field.html' with field=form.kind %}{% include 'components/field.html' with field=form.saved_query %}</div>

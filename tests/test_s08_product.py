@@ -69,8 +69,19 @@ class ProductDatabaseTests(TestCase):
                 response=self.client.get('/analytics/',{'dimension':dimension,'metric':'injured'})
                 self.assertEqual(response.status_code,200)
                 self.assertIn('metric='+effective,response.context['conditions'])
+                selected = [card['label'] for card in response.context['cards'] if card['selected']]
+                self.assertEqual(selected, ['已报告受伤'] if dimension == 'month' else [])
+                self.assertEqual(response.context['metric_label'], dict(form.fields['metric'].choices)[effective])
         invalid=analysis_form('statistics',{'dimension':'vehicle_type','metric':'unknown'})
         self.assertFalse(invalid.is_valid())
+
+    def test_record_filters_keep_explicit_and_invalid_conditions_visible(self):
+        url = '/records/crashes/'
+        self.assertFalse(self.client.get(url).context['advanced_open'])
+        self.assertTrue(self.client.get(url, {'sort': 'date_asc'}).context['advanced_open'])
+        invalid = self.client.get(url, {'source_id': 'example', 'q': 'A'})
+        self.assertEqual(invalid.status_code, 400)
+        self.assertTrue(invalid.context['advanced_open'])
 
     def test_month_week_and_target_required_fields_follow_context(self):
         monthly=forecast_form({'frequency':'month','horizon':'13'})

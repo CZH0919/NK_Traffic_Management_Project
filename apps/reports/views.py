@@ -85,20 +85,8 @@ def report_context(report,request):
         code=request.GET.get('table',data_tables[0].code if data_tables else '')
         table=next((t for t in data_tables if t.code==code),None)
         if data_tables and not table:raise Http404
-        preview=[]
-        print_fields={'statistics':['label','value','unit','n','complete'],
-          'comparison':['label','a','b','difference','percent','reasons'],
-          'risk_results':['label','rank','score','grade','n','limitation'],
-          'history':['start','value','reported','n','reason'],
-          'forecast_points':['step','period_start','estimate','lower','upper','interval_samples'],
-          'backtest':['method','origin_date','period_start','step','actual','predicted','absolute_error'],
-          'anomalies':['period_start','observed','baseline','lower','upper','status'],
-          'flow':['label','observed_sum','total','valid','expected','complete']}
-        for t in data_tables:
-            columns=[c for c in t.columns if c[0] in print_fields[t.code]] if t.code in print_fields else t.columns
-            preview.append({'title':t.title,'count':t.count,'columns':columns,'rows':[[display_value(key,row.get(key)) for key,label in columns] for row in t.preview(12)]})
         brief_history=list(report.briefs.filter(owner=request.user))
-        context.update(data_tables=data_tables,table=table,print_tables=preview,briefs=[b for b in brief_history if b.status=='succeeded'],
+        context.update(data_tables=data_tables,table=table,briefs=[b for b in brief_history if b.status=='succeeded'],
                        display_brief=preferred_brief(brief_history),
                        export_jobs=report.exportjob_set.filter(status='succeeded')[:6])
         if table:

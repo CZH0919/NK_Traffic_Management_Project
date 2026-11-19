@@ -2,7 +2,7 @@
 {% block title %}统计预测与回测{% endblock %}{% block breadcrumb %}预测与回测 / 分析范围{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/analytics.css' %}?v={{ ui_asset_version }}"><link rel="stylesheet" href="{% static 'css/forecasting.css' %}?v={{ ui_asset_version }}">{% endblock %}
 {% block content %}
-<div class="page-heading"><div><p class="eyebrow">TIME SERIES · HISTORICAL EVALUATION</p><h1>统计预测与回测</h1><p>从完整周期的登记数量进行外推，用历史检验方法的表现与适用边界。</p></div><a class="btn btn-outline-primary" href="{% url 'forecast_rules' %}">方法与适用条件</a></div>
+<div class="page-heading"><div><h1>统计预测与回测</h1><p>从完整周期的登记数量进行外推，用历史检验方法的表现与适用边界。</p></div><a class="btn btn-outline-primary" href="{% url 'forecast_rules' %}">方法与适用条件</a></div>
 {% if not worker_online %}<div class="notice notice-warning">分析处理服务当前离线，提交后的任务将等待服务启动。</div>{% endif %}
 <form method="post" action="{% url 'forecast_create' %}" class="surface" id="forecast-form" data-preview-url="{% url 'forecast_home' %}">{% csrf_token %}{% include 'components/form_errors.html' %}
 <div class="filter-grid">

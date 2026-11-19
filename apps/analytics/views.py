@@ -36,12 +36,20 @@ def drill_url(conditions,kind='crashes',dimension=None,key=None):
 @require_capability('analyze_data')
 def statistics(request):
     form=make_form('statistics',request.GET);payload=None;status=200;context={'form':form,'kind':'statistics'}
+    detail_fields = ('network', 'road', 'junction', 'year', 'month', 'weekday', 'hour', 'severity')
+    context['detail_filters_open'] = any(request.GET.get(name) or name in form.errors for name in detail_fields)
     if form.is_valid():
         payload,hit=cached_payload('statistics',form);conditions=form.conditions()
         for row in payload['rows']:row['url']=drill_url(conditions,row['record_kind'],payload['dimension'],row['key'])
         summary=payload['summary']
         cards=[('n','登记事故','起','crashes'),('injured','已报告受伤','人','crashes'),('killed','已报告死亡','人','crashes'),('vehicles','关联车辆','条','vehicles'),('persons','关联人员','条','persons')]
-        context.update(cards=[{'label':label,'value':summary[k],'unit':unit,'url':drill_url(conditions,record_kind)} for k,label,unit,record_kind in cards],
+        dimension = payload['dimension']
+        metric = conditions['metric']
+        selected_card = {'crashes': 'n', 'injured': 'injured', 'killed': 'killed'}.get(metric)
+        if dimension in ('factor', 'vehicle_type', 'person_type', 'injury'):
+            selected_card = None
+        context.update(metric_label=dict(form.fields['metric'].choices)[metric],
+            cards=[{'selected': k == selected_card, 'label':label,'value':summary[k],'unit':unit,'url':drill_url(conditions,record_kind)} for k,label,unit,record_kind in cards],
             payload=payload,summary=summary,cache_hit=hit,save_form=save_form(request,'statistics',form),conditions=urlencode(conditions),
             page=Paginator(payload['rows'],30).get_page(request.GET.get('page')),dimension_label=dict(DIMENSIONS)[payload['dimension']],
             computed_at=parse_datetime(payload['computed_at']),

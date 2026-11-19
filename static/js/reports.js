@@ -1,9 +1,5 @@
 (() => {
   'use strict';
-  document.querySelectorAll('[data-print]').forEach(button => button.addEventListener('click', () => window.print()));
-  let printDetails;
-  addEventListener('beforeprint',()=>{printDetails=[...document.querySelectorAll('.report-document details')].map(node=>[node,node.open]);printDetails.forEach(([node])=>{node.open=true;});});
-  addEventListener('afterprint',()=>printDetails?.forEach(([node,open])=>{node.open=open;}));
   const report = document.getElementById('report-form');
   function preserve(form, changed, value) {
     const data=new FormData(form), params=new URLSearchParams();

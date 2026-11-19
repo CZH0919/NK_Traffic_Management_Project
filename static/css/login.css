@@ -39,3 +39,15 @@
   .login-form-area > .theme-toggle { top: 22px; right: 26px; }
   .login-footer { margin-top: auto; }
 }
+
+.login-intro::after, .login-intro-body::before { content: none; }
+.login-intro-body { padding: clamp(20px,3.4vw,48px) 0 12px; }
+.login-intro-body h1 { line-height: 1.3; font-size: clamp(29px,2.8vw,46px); letter-spacing: -.035em; margin-bottom: 10px; }
+.login-intro-body > p { margin: 0; color: #c5d9da; }
+.login-atlas { margin: clamp(14px,3vw,42px) 0 0; max-width: 580px; }
+.login-atlas img { display: block; width: 100%; height: auto; color-scheme: light; border-radius: 5px; }
+.login-atlas figcaption { color: #c3d8d8; margin-top: 8px; font-size: 12px; }
+[data-theme=dark] .login-atlas img { color-scheme: dark; }
+@media (max-width:650px) {
+  .login-atlas { display:none; }
+}

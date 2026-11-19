@@ -50,10 +50,11 @@ def entity_list(request,kind):
     mapping=dict(CategoryMapping.objects.filter(kind=category_field,is_active=True).values_list('raw_value','canonical_label')) if kind!='crashes' else {}
     for row in page:
         if kind!='crashes': row.category_label=mapping.get(getattr(row,category_field),'未归类')
-    common_names=('date_from','date_to','borough','q','source_id','sort')
+    common_names=('date_from','date_to','borough','q')
     advanced_names=[name for name in form.fields if name not in common_names]
-    defaults={'origin':'official','active':'active'}
-    advanced_open=any(conditions.get(name) not in (None,'',defaults.get(name)) or name in form.errors for name in advanced_names)
+    defaults={'origin':'official','active':'active','sort':form.fields['sort'].choices[0][0]}
+    advanced_open = any(form[name].value() not in (None, '', defaults.get(name))
+                        or name in form.errors for name in advanced_names)
     return render(request,'collisions/list.html',{'kind':kind,'title':TITLES[kind]+'档案','form':form,'page_obj':page,
         'common_fields':[form[name] for name in common_names], 'advanced_fields':[form[name] for name in advanced_names],
         'advanced_open':advanced_open,
@@ -67,13 +68,16 @@ def entity_detail(request,kind,pk):
     model=valid_kind(kind); obj=get_object_or_404(model.objects.select_related('source'),pk=pk)
     if obj.origin=='official' and obj.raw_record.snapshot.status!='published' and not request.user.has_perm('core.maintain_data'): raise Http404
     fields=[]
+    primary_fields = []
+    crash_summary = ('local_date', 'local_time', 'borough', 'on_street', 'cross_street', 'persons_injured', 'persons_killed')
     for name in EDITABLE[kind]:
         value=getattr(obj,model._meta.get_field(name).attname)
         if name=='borough': value=obj.borough.chinese_name if obj.borough_id else None
-        fields.append((LABELS[name],value))
+        target = primary_fields if kind == 'crashes' and name in crash_summary else fields
+        target.append((LABELS[name], value))
     raw=obj.raw_record if obj.raw_record_id else None
     changes=history(kind,pk)
-    context={'kind':kind,'object':obj,'title':TITLES[kind]+'详情','fields':fields,'factors':get_factors(kind,obj),
+    context={'kind':kind,'object':obj,'title':TITLES[kind]+'详情','primary_fields':primary_fields,'fields':fields,'factors':get_factors(kind,obj),
         'history':changes,'raw':raw,'raw_json':json.dumps(raw.payload,ensure_ascii=False,indent=2) if raw else '',
         'issues':QualityIssue.objects.filter(record=raw).select_related('resolved_by') if raw else [],
         'has_human_changes':any(e.actor_id and e.change_rows for e in changes)}

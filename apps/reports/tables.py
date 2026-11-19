@@ -1,6 +1,5 @@
 """Full immutable report data tables; previews and exports share this contract."""
 from dataclasses import dataclass
-from itertools import islice
 import json
 
 
@@ -14,9 +13,6 @@ class Table:
 
     def rows(self):
         return self.factory()
-
-    def preview(self, limit=20):
-        return list(islice(self.rows(),limit))
 
 
 def memory_table(code,title,columns,rows):

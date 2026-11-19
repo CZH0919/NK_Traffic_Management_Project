@@ -73,7 +73,7 @@
 <text x="385" y="491" fill="#5d7e92" font-family="Microsoft YaHei,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start">P5</text>
 <text x="385" y="523" fill="#17314f" font-family="Microsoft YaHei,Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start">读取确定指标与版本</text>
 <text x="385" y="545" fill="#17314f" font-family="Microsoft YaHei,Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start">API 文本生成、编辑、保存</text>
-<text x="385" y="567" fill="#17314f" font-family="Microsoft YaHei,Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start">CSV / Excel / 打印</text>
+<text x="385" y="567" fill="#17314f" font-family="Microsoft YaHei,Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start">CSV / Excel / TXT</text>
 <rect x="700" y="445" width="260" height="142" rx="8" fill="#ffffff" stroke="#b8cbd8"/>
 <path d="M708 445h244q8 0 8 8v45h-260V453q0-8 8-8" fill="#edf5f7"/>
 <text x="715" y="470" fill="#17314f" font-family="Microsoft YaHei,Arial,sans-serif" font-size="17" font-weight="700" text-anchor="start">P4 风险、预测与回测</text>
