@@ -104,7 +104,7 @@ def entity_edit(request,kind,pk=None):
                 return redirect(detail_url(request,'entity_detail',kind=kind,pk=result.pk))
             except ConcurrentChange as e: add_errors(form,e); status=409
             except ValidationError as e: add_errors(form,e); status=400
-            except IntegrityError: form.add_error(None,'关联或唯一性校验未通过，所有修改已回滚。'); status=400
+            except IntegrityError: form.add_error(None,'更改未保存。请核对关联对象及重复项后重试。'); status=400
         else: status=400
     basic=[]; extra=[]
     for field in form:

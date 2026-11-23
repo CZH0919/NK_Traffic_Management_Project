@@ -29,7 +29,6 @@
 .index-link span, .home-route b { margin-inline-start: .3em; font-weight: 400; }
 .home-atlas { grid-area: atlas; margin: 0; min-width: 0; }
 .home-atlas img { display: block; width: 100%; height: auto; }
-.home-atlas figcaption { text-align: right; font-size: 12px; line-height: 1.5; color: var(--muted); margin-top: 5px; }
 .home-sections {
   display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 60px);
   padding: 24px 0 28px; border-top: 1px solid var(--line);
@@ -70,7 +69,6 @@
   .home-period { font-size: 14px; margin-top: 10px; }
   .home-lead { display: none; }
   .home-atlas img { aspect-ratio: 1; object-fit: cover; }
-  .home-atlas figcaption { font-size: 10px; margin-top: 4px; }
   .home-sections { grid-template-columns: 1fr; padding: 20px 0; gap: 20px; }
   .home-data { padding: 16px 0 0; border: 0; border-top: 1px solid var(--line); }
   .home-route { grid-template-columns: minmax(85px, .8fr) minmax(0, 1.5fr) auto; }

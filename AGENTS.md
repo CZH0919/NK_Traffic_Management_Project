@@ -1,7 +1,7 @@
 # 项目协作约定
 
 - 使用中文沟通。工作目录以当前仓库根目录为准，沿用现有 `Traffic_Venv` 与 PostgreSQL/PostGIS；不另建环境。
-- 本机协作时先阅读根目录已确认需求、开发规划、`Agent_Handoff/开发环境说明.md`、`Project_Progress/Overall_Progres.md` 及相关阶段记录。这些内部资料仅在原工作区保管；新克隆先阅读 `readme.md` 和 `docs/`，不要臆测验收状态。
+- 本机协作时依次阅读 `Project_Progress/Plans/项目选题与功能需求设计.md`、`Project_Progress/Plans/项目开发规划.md`、`Agent_Handoff/开发环境说明.md`、`Project_Progress/Overall_Progres.md` 及相关阶段记录。需求、开发规划和专项方案集中在 `Project_Progress/Plans/`，仅在原工作区保管。新克隆先阅读 `readme.md` 和 `docs/`。
 - `main` 是当前可测试版本，跟踪 `origin/main`。`backup/pre-map-unification-20261028` 只保存历史源码；查看旧版本用 `git show` 或独立工作区，不覆盖当前验收目录。保留远端历史，禁止未经授权的强推、硬重置或清理用户文件。
 - 原工作区的 Git 管理已获授权，不再建立重复备份克隆。实现、提交和推送范围遵循当次用户指示；不能把技术验证当作用户人工验收。
 - 正式代码、迁移、测试、文档和数据清单使用 Git；固定官方原始快照及离线底图使用 Git LFS。先配置 LFS，再暂存大文件；不要把 LFS 指针当作已下载数据。新数据快照进入版本控制前须核对来源、发布范围及敏感信息。

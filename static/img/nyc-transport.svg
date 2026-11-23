@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 286" role="img" aria-label="纽约市五区陆域和部分道路线稿">
   <title>纽约市五区陆域与部分道路</title>
-  <desc>据纽约市城市规划局 LION 26b 与五区陆域数据绘制。</desc>
+  <desc>纽约市五个行政区的陆域、位置和主要道路。</desc>
+  <metadata>NYC Department of City Planning · Borough Boundaries and LION 26b</metadata>
   <style>:root{--water:#E8F2F0;--grid:#DAE9E6;--land:#CFDFD8;--coast:#69918D;--road:#70A39C;--label:#315A60;}@media(prefers-color-scheme:dark){:root{--water:#193741;--grid:#244650;--land:#325251;--coast:#80A8A2;--road:#75A7A2;--label:#CAE8DF;}}#small:target ~ .labels{display:none}</style>
   <view id="small" viewBox="132 9 270 268" />
   <rect width="520" height="286" fill="var(--water)" />

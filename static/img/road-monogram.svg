@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 284 236">
+  <defs>
+    <path id="road" d="M39 215V75c0-43 46-56 69-23l69 100c24 35 68 22 68-22V21"/>
+    <linearGradient id="surface" x1="35" y1="27" x2="252" y2="202" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#76bfb6"/>
+      <stop offset=".46" stop-color="#b4e2d6"/>
+      <stop offset="1" stop-color="#80c4b8"/>
+    </linearGradient>
+    <mask id="lanes" x="0" y="0" width="284" height="236" maskUnits="userSpaceOnUse">
+      <rect width="284" height="236" fill="white"/>
+      <use href="#road" fill="none" stroke="black" stroke-width="3.8"
+           stroke-linecap="round" stroke-dasharray="15 17" stroke-dashoffset="-8"/>
+    </mask>
+  </defs>
+  <use href="#road" fill="none" stroke="url(#surface)" stroke-width="46" mask="url(#lanes)"/>
+</svg>

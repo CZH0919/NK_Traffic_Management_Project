@@ -78,6 +78,17 @@ class AccessTests(TestCase):
         self.assertIn('_auth_user_id',self.client.session)
         self.assertTrue(AuditEvent.objects.filter(action='password_changed').exists())
 
+    def test_login_cover_and_workspace_map_have_distinct_roles(self):
+        login = self.client.get('/accounts/login/')
+        self.assertContains(login, 'img/road-monogram.svg')
+        self.assertNotContains(login, 'img/nyc-transport.svg')
+        self.client.force_login(self.users['分析用户'])
+        dashboard = self.client.get('/')
+        self.assertContains(dashboard, 'img/nyc-transport.svg')
+        self.assertNotContains(dashboard, 'img/road-monogram.svg')
+        for page in (login, dashboard):
+            self.assertNotContains(page, '据 NYC DCP 26b 绘制')
+
     def test_empty_dashboard_is_honest(self):
         self.client.force_login(self.users['分析用户'])
         response=self.client.get('/')

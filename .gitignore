@@ -12,7 +12,7 @@
 *凭据*
 *私有配置*
 
-# Runtime state and internal development evidence
+# Runtime state, local plans and internal development evidence
 /var/
 /Project_Progress/
 /Mid_PPT/
@@ -29,15 +29,6 @@ htmlcov/
 *.tmp
 *.part
 *.lock
-
-# Fixed local collaboration entry documents, not public course deliverables
-/项目选题与功能需求设计.md
-/项目开发规划.md
-/用户体验检查与优化方案.md
-/道路地图优化开发方案.md
-/地图统一升级与研究范围边界优化方案.md
-/S08B产品体验优化实施方案.md
-/封板前全站UI审查与优化方案.md
 
 # Only the reviewed official snapshot, its manifests and the reference map
 /data/*

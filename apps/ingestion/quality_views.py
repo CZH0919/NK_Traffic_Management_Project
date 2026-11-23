@@ -28,7 +28,7 @@ QUALITY_LABELS={
     'missing_network_endpoint':'道路端点缺失','invalid_sampling_time':'采样时间不合法',
     'non_quarter_hour_sampling':'非整刻钟采样','missing_volume':'流量值缺失或不合法',
     'invalid_site_key':'采样位置标识不合法','official_location_notice':'来源已公告位置问题',
-    'missing_source_key':'来源主键缺失','duplicate_source_key':'重复来源主键',
+    'missing_source_key':'缺少来源记录编号','duplicate_source_key':'来源记录编号重复',
     'source_record_conflict':'同一来源编号的内容冲突','changed_source_record':'来源记录发生内容变化','changed_source_key':'同一来源编号对应不同内容',
     'flow_not_statistically_usable':'流量观测受限','reported_borough_geometry_mismatch':'报告行政区与坐标不一致',
 }
