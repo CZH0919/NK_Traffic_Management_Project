@@ -81,6 +81,8 @@ class AccessTests(TestCase):
     def test_login_cover_and_workspace_map_have_distinct_roles(self):
         login = self.client.get('/accounts/login/')
         self.assertContains(login, 'img/road-monogram.svg')
+        self.assertContains(login, '纽约市道路交通研究')
+        self.assertNotContains(login, '事故档案、道路网络与采样流量')
         self.assertNotContains(login, 'img/nyc-transport.svg')
         self.client.force_login(self.users['分析用户'])
         dashboard = self.client.get('/')
