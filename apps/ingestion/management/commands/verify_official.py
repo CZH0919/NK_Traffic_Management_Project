@@ -11,7 +11,7 @@ class Command(BaseCommand):
     def add_arguments(self,parser):
         parser.add_argument('--label',required=True)
         parser.add_argument('--publish',action='store_true')
-        parser.add_argument('--output',default='Project_Progress/evidence/S02/quality_report.json')
+        parser.add_argument('--output',default='var/quality_report.json')
     def handle(self,*args,**options):
         with import_lock(): self.verify(options)
     def verify(self,options):
@@ -22,7 +22,7 @@ class Command(BaseCommand):
         expected={(f'{year}-01-01',f'{year}-12-31') for year in range(2021,2026)}
         for kind in ('crashes','vehicles','persons','traffic'):
             actual={(str(s.period_start),str(s.period_end)) for s in snapshots if s.source.kind==kind}
-            if actual!=expected: raise CommandError('The complete 2021-2025 scope is required before acceptance')
+            if actual!=expected: raise CommandError('Each business source must cover all five calendar years from 2021 through 2025.')
         classify(snapshots)
         report=quality_report(snapshots)
         output=(Path(settings.BASE_DIR)/options['output']).resolve()

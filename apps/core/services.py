@@ -20,7 +20,7 @@ def clean_reason(reason):
 
 @contextmanager
 def maintenance_lock():
-    # Transaction-scoped counterpart of S02's session lock; caller must be atomic.
+    # Share the import worker's lock for the duration of the caller's atomic transaction.
     with connection.cursor() as cursor:
         cursor.execute('SELECT pg_try_advisory_xact_lock(%s,%s)',[20261004,2])
         if not cursor.fetchone()[0]: raise ConcurrentChange('数据处理正在执行，请稍后重试维护操作。')

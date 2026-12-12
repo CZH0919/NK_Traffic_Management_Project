@@ -13,17 +13,25 @@
 <section class="surface" id="fields"><h2>填写说明</h2><dl class="guide-faq">{% for label,text in topic.fields %}<dt>{{ label }}</dt><dd>{{ text }}</dd>{% endfor %}</dl></section>
 <section class="surface" id="results"><h2>怎样读结果</h2>{% for text in topic.results %}<p>{{ text }}</p>{% endfor %}</section>
 <section class="surface" id="questions"><h2>常见问题</h2>{% for label,text in topic.questions %}<details class="help-question"><summary>{{ label }}</summary><p>{{ text }}</p></details>{% endfor %}</section>
-{% if topic.slug == 'data' and perms.core.maintain_data %}<section class="surface" id="files"><h2>取得官方来源文件</h2><p>在项目根目录的 PowerShell 中运行采集命令，先把日期和新快照名称换为需要的范围。下例下载一个月的官方流量文件。核对文件后，可在“导入任务”中上传。</p><pre class="evidence-box">&amp; '.\Traffic_Venv\Scripts\python.exe' scripts/acquire_nyc.py --start 2025-01-01 --end 2025-01-31 --label traffic_2025_01_new --kinds traffic --workers 1</pre><p>文件位于 <code>data/raw/&lt;快照名称&gt;/traffic</code>。选择实际生成的 JSONL／压缩文件上传，核对日期和字段后再确认导入。其他来源可将 traffic 换为 crashes、vehicles 或 persons；不得把演示数据上传为官方文件。</p></section>{% endif %}
-{% if topic.slug == 'maintenance' %}<section class="surface" id="commands"><h2>运行与维护命令</h2><p>先替换尖括号中的配置值；在项目根目录执行。PostgreSQL 服务启停与下列项目命令分开管理。</p><pre class="evidence-box"># 启动项目
-&amp; '.\scripts\start_local.ps1'
+{% if topic.slug == 'data' and perms.core.maintain_data %}
+<section class="surface" id="files">
+  <h2>取得官方来源文件</h2>
+  <p>在项目根目录激活 Python 环境。下面的命令按完整自然年下载 2025 年交通流量，文件按页保存。</p>
+  <pre class="evidence-box">python scripts/acquire_nyc.py --start 2025-01-01 --end 2025-12-31 --label traffic_2025 --kinds traffic --workers 1</pre>
+  <p>打开 <code>data/raw/traffic_2025/traffic/</code>，选择形如 <code>2025_page_0001.json.gz</code> 的文件。每页是压缩的 JSON 数组。在“导入任务”中选择“采样交通流量”，上传一页并核对日期和字段后再确认导入。</p>
+  <p>单次上传只处理选定文件。准备全市五年数据时，请按数据导入说明采集各类来源并统一核验发布。</p>
+</section>
+{% endif %}
+{% if topic.slug == 'maintenance' %}<section class="surface" id="commands"><h2>运行与维护命令</h2><p>先启动 PostgreSQL，在项目根目录激活 Python 环境。请将尖括号及其中的文字替换为实际参数。</p><pre class="evidence-box"># 启动网页和后台进程
+python scripts/run_local.py --port 8000
 # 停止项目网页和处理服务
-&amp; '.\scripts\stop_local.ps1'
+python scripts/run_local.py --stop --port 8000
 # 应用配置检查
-&amp; '.\Traffic_Venv\Scripts\python.exe' manage.py check
+python manage.py check
 # 停止项目服务后备份
-&amp; '.\Traffic_Venv\Scripts\python.exe' scripts/maintain_local.py backup --actor &lt;管理员登录名&gt; --tools-dir '&lt;PostgreSQL的bin目录&gt;'
+python scripts/maintain_local.py backup --actor '&lt;管理员登录名&gt;' --tools-dir '&lt;PostgreSQL 的 bin 目录&gt;'
 # 用已成功备份的编号恢复到不存在的新库
-&amp; '.\Traffic_Venv\Scripts\python.exe' scripts/maintain_local.py restore --actor &lt;管理员登录名&gt; --tools-dir '&lt;PostgreSQL的bin目录&gt;' --backup-id &lt;备份编号&gt; --target restore_nk_traffic_review --admin-password-file '&lt;管理员密码文件&gt;'</pre><p>记录输出的维护编号，在运行维护页确认状态和核对结果；恢复目标必须是新库。使用新的恢复编号启动隔离副本后核对查询和历史附件：</p><pre class="evidence-box">&amp; '.\scripts\start_acceptance.ps1' -RestoreRun '&lt;恢复编号&gt;'</pre></section>{% endif %}
+python scripts/maintain_local.py restore --actor '&lt;管理员登录名&gt;' --tools-dir '&lt;PostgreSQL 的 bin 目录&gt;' --backup-id '&lt;备份编号&gt;' --target restore_nk_traffic_review --admin-password-file '&lt;管理员密码文件&gt;'</pre><p>记录命令输出的维护编号。恢复目标必须是新的数据库。核对通过后，用恢复编号启动隔离副本，检查查询结果和历史附件。</p><pre class="evidence-box">python scripts/run_local.py --restore-run '&lt;恢复编号&gt;' --port 8000</pre></section>{% endif %}
 </article></div>
 {% endif %}{% endblock %}
 {% block scripts %}<script src="{% static 'js/help.js' %}?v={{ ui_asset_version }}" defer></script>{% endblock %}

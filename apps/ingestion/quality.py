@@ -198,7 +198,7 @@ def quality_report(snapshots):
     return report
 
 def publish(snapshots,report, *, actor=None):
-    if not all(report['checks'].values()): raise ValueError('Acceptance checks failed; publication refused')
+    if not all(report['checks'].values()): raise ValueError('Data quality checks failed. Publication stopped.')
     with transaction.atomic():
         for snapshot in snapshots:
             if snapshot.status not in ('validated','published'): raise ValueError('Snapshot not validated')

@@ -3,7 +3,9 @@
 No database connection, source rewrite, network request, or hull approximation.
 Run with the project interpreter from the project root.
 """
+import argparse
 import gzip
+import re
 import hashlib
 import json
 from pathlib import Path
@@ -13,15 +15,25 @@ from shapely.geometry import box, mapping, shape
 from shapely.ops import transform, unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'data/raw/nyc_2021_2025_20261004/spatial'
+DEFAULT_LABEL = 'nyc_2021_2025_20261004'
 OUTPUT = ROOT / 'static/data/nyc_research_boundary.geojson'
 REGION = (-74.65, 40.35, -73.30, 41.06)
 NAMES = {1: '曼哈顿', 2: '布朗克斯', 3: '布鲁克林', 4: '皇后区', 5: '斯塔滕岛'}
 
 
-def build():
-    water_path = SOURCE / 'boroughs_water_included.json.gz'
-    land_path = SOURCE / 'boroughs_water_excluded.json.gz'
+def boundary_paths(label):
+    if not re.fullmatch(r'[a-zA-Z0-9_-]{1,80}', label):
+        raise ValueError('Invalid snapshot label')
+    source = ROOT / 'data/raw' / label / 'spatial'
+    names = ('boroughs_water_included.json.gz', 'boroughs_water_excluded.json.gz')
+    paths = tuple(source / name for name in names)
+    if any(p.resolve() != p or not p.is_file() for p in paths):
+        raise ValueError('Both boundary files must be present in the selected spatial directory')
+    return paths
+
+
+def build(label=DEFAULT_LABEL):
+    water_path, land_path = boundary_paths(label)
     water = json.loads(gzip.decompress(water_path.read_bytes()))
     land = json.loads(gzip.decompress(land_path.read_bytes()))
     boroughs = {int(row['boro_code'] if 'boro_code' in row else row['borocode']): shape(row['the_geom']) for row in water}
@@ -81,4 +93,10 @@ def build():
 
 
 if __name__ == '__main__':
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--label', default=DEFAULT_LABEL, help='LION 26b snapshot label under data/raw')
+    args = parser.parse_args()
+    try:
+        build(args.label)
+    except ValueError as error:
+        parser.error(str(error))

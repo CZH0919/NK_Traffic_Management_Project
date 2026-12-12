@@ -81,7 +81,7 @@ def read_manifest(path):
 
 def register(m, *, source=None):
     kind=m['kind']
-    # S01's registered source is retained, including its explanatory description.
+    # Reuse registered sources to preserve their descriptions.
     if source is not None and (source.kind!=kind or source.dataset_id!=m['dataset']):
         raise ValueError('Manifest/source identity mismatch')
     source=source or DataSource.objects.filter(kind=kind,dataset_id=m['dataset']).first() or DataSource.objects.filter(kind=kind).first()
@@ -307,7 +307,7 @@ class Importer:
         if (req,seg) in self.notices: issues['official_location_notice'].append('requestid/segmentid')
         instant,status=resolve_wall_time(day,clock)
         if status!='unique': issues['dst_'+status].append('local_time')
-        # Native CRS inferred, not asserted as explicit source metadata; S04 must validate road mapping.
+        # The native CRS is inferred from the coordinates. Road matching is a separate check.
         quality='excluded' if 'official_location_notice' in issues or not site.geom or status!='unique' else 'valid'
         return TrafficObservation(**base_entity(raw,self.snapshot),site=site,local_date=day,local_time=clock,
             observed_at=instant,time_status=status,volume=volume,quality_status=quality)

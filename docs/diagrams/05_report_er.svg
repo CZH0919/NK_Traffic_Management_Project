@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1260" height="1240" viewBox="0 0 1260 1240">
 <rect width="100%" height="100%" fill="white"/>
 <text x="36" y="44" fill="#17314f" font-family="Microsoft YaHei,Arial,sans-serif" font-size="26" font-weight="700" text-anchor="start">报告、导出与模型简报 E-R 图</text>
-<text x="36" y="76" fill="#627c90" font-family="Microsoft YaHei,Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start">当前物理结构；版本为 JSON 副本。个人查询提供条件，不伪造查询或修订水位外键。</text>
+<text x="36" y="76" fill="#627c90" font-family="Microsoft YaHei,Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start">个人查询提供筛选条件，版本信息随报告保存为 JSON 副本。</text>
 <polyline points="300,196.0 500,196.0" stroke="#7892a4" stroke-width="1.7" fill="none"/>
 <polygon points="500.0,196.0 491.9,199.9 491.9,192.1" fill="#7892a4"/>
 <text x="400.0" y="189.0" fill="#546c80" font-family="Microsoft YaHei,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="middle">1:N</text>

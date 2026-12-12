@@ -1,4 +1,4 @@
-# Captured from the existing Traffic_Venv; CPython 3.11.9 / Windows x64.
+# Python dependencies for CPython 3.11.9 on Windows x64.
 annotated-types==0.8.0
 anyio==4.15.1
 asgiref==3.12.1

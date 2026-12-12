@@ -14,7 +14,7 @@
 
 ## 运行条件
 
-- Git 与 Git LFS（获取正式数据和离线地图）。
+- 从仓库取得固定快照和离线底图时使用 Git 与 Git LFS。运行已部署的应用无需启动 Git。
 - Python 3.11；Django 5.2。
 - PostgreSQL 17，项目数据库已启用 PostGIS 3.6。
 - 现代浏览器；核心样式和脚本随项目提供。道路、统计与风险统一使用详细地图，浏览器需支持 WebGL 并启用图形加速。
@@ -22,7 +22,7 @@
 
 ## 获取源码与数据
 
-安装 Git LFS 后克隆仓库。`main` 为最新可测试版本；固定官方快照和离线地图由 Git LFS 管理，数据清单与说明随普通 Git 保存。
+仓库的官方快照和离线底图由 Git LFS 管理。安装 Git LFS 后可用以下命令取得仓库及关联资源。
 
 ```powershell
 git clone https://github.com/CZH0919/NK_Traffic_Management_Project.git
@@ -32,7 +32,7 @@ git lfs pull
 git lfs fsck
 ```
 
-已有工作区无需重新克隆。确认本地改动已保存后，使用 `git pull --ff-only` 与 `git lfs pull` 更新。数据总量约 681 MiB；完整范围及指针文件识别见 [数据说明](data/README.md)，分支、目录职责和迭代规范见 [版本控制与目录规范](docs/版本控制与目录规范.md)。Git 更新不会自动导入数据库或修改已有账户。
+已有工作区可在保存本地修改后更新代码及 LFS 文件。固定来源和地图合计约 681 MiB。资源范围见[数据说明](data/README.md)，分支和目录职责见[版本控制与目录规范](docs/版本控制与目录规范.md)。数据库初始化和数据发布需分别执行。
 
 ## 配置与初始化
 
@@ -43,16 +43,26 @@ python -m pip install -r requirements-lock.txt
 python -m pip check
 ```
 
-复制 `.env.example` 为 `.env`，配置本机数据库连接和随机 `DJANGO_SECRET_KEY`。实际配置与任何密码均不应进入提交包。密码可以由环境变量提供，也可以使用 `DB_PASSWORD_FILE` 指向受保护的 UTF-8 文件；配置只由后端读取。
+首次部署时将 `.env.example` 另存为 `.env`，配置数据库连接和随机生成的 `DJANGO_SECRET_KEY`。使用 `DB_PASSWORD` 提供数据库密码，或将 `DB_PASSWORD_FILE` 指向私有 UTF-8 密码文件。指定文件时优先读取文件。现有环境保留原配置和密钥。
 
 数据库管理员先建立项目数据库并启用 PostGIS，再使用普通应用账户执行迁移：
 
 ```powershell
+python manage.py check
 python manage.py migrate
 python manage.py bootstrap_accounts --credentials-file "<私有账户凭据输出文件>"
 ```
 
-初始化命令创建管理员、数据维护人员和分析用户三个独立账户，生成随机密码并仅保存到指定私有文件。它不会覆盖既有文件或重置已存在账户。首次使用后可在“账户与权限”中修改密码。
+初始化命令创建管理员、数据维护人员和分析用户三个账户。请指定一个尚不存在、权限受限的凭据文件。首次登录后可在“账户与权限”中修改密码。
+
+**准备业务数据。** 已有正常运行的数据库可以直接启动。新建业务库需要将配套的原始文件和清单导入并发布。使用仓库固定快照时，先确认 Git LFS 已取得完整文件，再依次运行以下命令。
+
+```powershell
+python manage.py import_official --label nyc_2021_2025_20261004
+python manage.py verify_official --label nyc_2021_2025_20261004 --publish
+```
+
+检查 `var/quality_report.json`，然后按[路网匹配步骤](docs/道路地图与流量分析.md#匹配规则与维护)选择已发布的路网并生成关联。需要从官方来源重新采集时，使用[导入说明](docs/数据导入与质量规则.md)中的新标签流程。
 
 ## 启动与停止
 
@@ -62,7 +72,7 @@ python manage.py bootstrap_accounts --credentials-file "<私有账户凭据输�
 python scripts/run_local.py --port 8000
 ```
 
-启动器同时运行网页服务、文件处理进程和统计分析进程（风险、预测、报告、导出与 AI 简报共用）。使用项目已有 `Traffic_Venv` 时，也可直接执行 `& '.\scripts\start_local.ps1'`。浏览器访问 [本地工作空间](http://127.0.0.1:8000/)，停止时在另一终端执行 `python scripts/run_local.py --stop --port 8000`，使用项目环境也可执行 `& '.\scripts\stop_local.ps1'`。普通交互终端也可以尝试 Ctrl+C；显式停止命令会同时收回网页与两个工作进程。
+启动器同时管理网页、文件处理和分析处理进程。浏览器访问 [本地工作空间](http://127.0.0.1:8000/)。停止时在另一终端运行 `python scripts/run_local.py --stop --port 8000`。Windows 用户也可以执行 `.\scripts\start_local.ps1` 和 `.\scripts\stop_local.ps1`。快捷脚本优先使用已激活的虚拟环境，其次使用项目内 `Traffic_Venv`，最后查找系统路径中的 Python。
 
 若需要分别运行，在三个终端分别执行 `python manage.py runserver 127.0.0.1:8000 --insecure --noreload`、`python manage.py run_import_worker` 和 `python manage.py run_analysis_worker`。任务页面会显示处理服务是否在线；仅启动网页时，排队任务等待相应处理服务运行。`--insecure` 为关闭 DEBUG 的本地开发服务器提供静态资源，服务仅绑定本机。数据库可能被其他项目共用，应独立管理其启停。
 

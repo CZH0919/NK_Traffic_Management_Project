@@ -1,4 +1,4 @@
-"""Complete local-calendar periods over the shared S05 accident cohort."""
+"""Build complete local-calendar periods from the shared accident cohort."""
 import calendar
 from datetime import date, timedelta
 from apps.analytics.query import scope_where, rows, coverage_intervals
